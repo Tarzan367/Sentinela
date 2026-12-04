@@ -23,6 +23,15 @@
 
       <input id="diagnostico" placeholder="Diagnóstico">
 
+      <div class="medico-avisos" aria-live="polite">
+        <h4>Pacientes aguardando por classificação</h4>
+        <div class="medico-avisos-lista">
+          <p class="vermelho">Vermelho: <strong id="total-vermelho">0</strong></p>
+          <p class="amarelo">Amarelo: <strong id="total-amarelo">0</strong></p>
+          <p class="verde">Verde: <strong id="total-verde">0</strong></p>
+        </div>
+      </div>
+
       <select id="medicacao">
         <option value="">Selecione a medicação</option>
       </select>
@@ -50,6 +59,7 @@ function carregar() {
     .then(r => r.json())
     .then(data => {
       triagensCarregadas = data;
+      atualizarAvisos(data);
 
       const div = document.getElementById("triagens");
       div.innerHTML = "";
@@ -83,6 +93,20 @@ function carregar() {
         `;
       });
     });
+}
+
+function atualizarAvisos(triagens) {
+  const totais = { vermelho: 0, amarelo: 0, verde: 0 };
+
+  triagens.forEach(triagem => {
+    if (Object.hasOwn(totais, triagem.risco)) {
+      totais[triagem.risco] += 1;
+    }
+  });
+
+  Object.entries(totais).forEach(([risco, total]) => {
+    document.getElementById(`total-${risco}`).textContent = total;
+  });
 }
 
 function selecionar(index) {

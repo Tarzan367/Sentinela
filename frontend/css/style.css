@@ -170,6 +170,29 @@ button:focus-visible {
   margin: 0 0 10px;
 }
 
+.medico-avisos {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #c9e6dc;
+  border-radius: 8px;
+  background: linear-gradient(110deg, #ffffff, #f0fff5);
+}
+
+.medico-avisos h4 {
+  margin-bottom: 8px;
+  color: #28627a;
+}
+
+.medico-avisos-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.medico-avisos-lista p {
+  margin: 0;
+}
+
 .medico-consulta textarea {
   min-height: 220px;
 }
