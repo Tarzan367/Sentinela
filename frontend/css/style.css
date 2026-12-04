@@ -171,26 +171,69 @@ button:focus-visible {
 }
 
 .medico-avisos {
-  margin-top: 12px;
-  padding: 12px;
-  border: 1px solid #c9e6dc;
-  border-radius: 8px;
-  background: linear-gradient(110deg, #ffffff, #f0fff5);
-}
-
-.medico-avisos h4 {
-  margin-bottom: 8px;
-  color: #28627a;
+  margin-top: 18px;
 }
 
 .medico-avisos-lista {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 }
 
-.medico-avisos-lista p {
-  margin: 0;
+.medico-aviso-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #c9e6dc;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #ffffff, #f0fff5);
+  box-shadow: 0 5px 14px rgba(24, 76, 91, 0.1);
+}
+
+.medico-aviso-icone {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 20px;
+}
+
+.medico-aviso-vermelho {
+  background: #ffe9e5;
+}
+
+.medico-aviso-amarelo {
+  background: #fff4dc;
+}
+
+.medico-aviso-verde {
+  background: #e5f8ec;
+}
+
+.medico-aviso-valor {
+  color: #20566a;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.medico-aviso-rotulo {
+  margin-top: 3px;
+  color: #66818b;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .medico-avisos-lista {
+    grid-template-columns: 1fr;
+  }
+
+  .medico-aviso-card {
+    padding: 12px;
+  }
 }
 
 .medico-consulta textarea {

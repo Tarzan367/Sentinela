@@ -23,15 +23,6 @@
 
       <input id="diagnostico" placeholder="Diagnóstico">
 
-      <div class="medico-avisos" aria-live="polite">
-        <h4>Pacientes aguardando por classificação</h4>
-        <div class="medico-avisos-lista">
-          <p class="vermelho">Vermelho: <strong id="total-vermelho">0</strong></p>
-          <p class="amarelo">Amarelo: <strong id="total-amarelo">0</strong></p>
-          <p class="verde">Verde: <strong id="total-verde">0</strong></p>
-        </div>
-      </div>
-
       <select id="medicacao">
         <option value="">Selecione a medicação</option>
       </select>
@@ -39,6 +30,32 @@
       <textarea id="obs" placeholder="Observações"></textarea>
 
       <button onclick="salvar()">Salvar</button>
+
+      <section class="medico-avisos" aria-label="Pacientes aguardando por classificação" aria-live="polite">
+        <div class="medico-avisos-lista">
+          <div class="medico-aviso-card">
+            <div class="medico-aviso-icone medico-aviso-vermelho">🔴</div>
+            <div>
+              <div class="medico-aviso-valor" id="total-vermelho">0</div>
+              <div class="medico-aviso-rotulo">Pacientes vermelhos</div>
+            </div>
+          </div>
+          <div class="medico-aviso-card">
+            <div class="medico-aviso-icone medico-aviso-amarelo">🟡</div>
+            <div>
+              <div class="medico-aviso-valor" id="total-amarelo">0</div>
+              <div class="medico-aviso-rotulo">Pacientes amarelos</div>
+            </div>
+          </div>
+          <div class="medico-aviso-card">
+            <div class="medico-aviso-icone medico-aviso-verde">🟢</div>
+            <div>
+              <div class="medico-aviso-valor" id="total-verde">0</div>
+              <div class="medico-aviso-rotulo">Pacientes verdes</div>
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
 
     <aside class="medico-fila" aria-labelledby="titulo-pacientes">
