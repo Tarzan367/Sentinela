@@ -149,15 +149,6 @@
       "status": "aguardando_medico"
     },
     {
-      "id": 1776871956701,
-      "nome": "ENZO",
-      "sintomas": "DOR NO OLHO GREGO",
-      "temp": "48",
-      "risco": "vermelho",
-      "alergia": "MULHER",
-      "status": "aguardando_medico"
-    },
-    {
       "id": 1777895934510,
       "nome": "teste08",
       "sintomas": "dor",
@@ -466,6 +457,14 @@
       "medicacao": "trotradina",
       "obs": "tewwetewst",
       "createdAt": "2026-11-26T15:22:08.851Z"
+    },
+    {
+      "id": 1796396773064,
+      "paciente": "ENZO",
+      "diagnostico": "asdfghjklçasdfghjklasdfghjk",
+      "medicacao": "trotradina",
+      "obs": "oeydugasdgHED",
+      "createdAt": "2026-12-04T15:06:13.064Z"
     }
   ],
   "tvChamadas": [
@@ -489,7 +488,7 @@
     {
       "id": 1795706498016,
       "nome": "trotradina",
-      "quantidade": 19,
+      "quantidade": 18,
       "unidade": "cápsulas",
       "categoria": "Antialérgico",
       "createdAt": "2026-11-26T15:21:38.016Z"
