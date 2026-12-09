@@ -10,7 +10,7 @@ app.use(cors());
 
 app.use(express.static(path.join(__dirname, "../frontend")));
 
-const DB_FILE = path.join(__dirname, "../backend/db.json");
+const DB_FILE = process.env.DB_FILE || path.join(__dirname, "../backend/db.json");
 
 function readDB() {
   if (!fs.existsSync(DB_FILE)) {
@@ -18,7 +18,8 @@ function readDB() {
       usuarios: [],
       pacientes: [],
       triagens: [],
-      consultas: []
+      consultas: [],
+      internacoes: []
     };
   }
 
@@ -27,6 +28,44 @@ function readDB() {
 
 function writeDB(data) {
   fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+}
+
+function normalizarNome(nome) {
+  return typeof nome === "string" ? nome.trim().toLocaleLowerCase("pt-BR") : "";
+}
+
+function localizarPaciente(db, registro, apenasAguardandoTriagem = false) {
+  const pacientes = Array.isArray(db.pacientes) ? db.pacientes : [];
+
+  if (registro.pacienteId !== undefined && registro.pacienteId !== null) {
+    return pacientes.find(paciente => String(paciente.id) === String(registro.pacienteId)) || null;
+  }
+
+  const nome = normalizarNome(registro.nome);
+  if (!nome) return null;
+
+  const correspondencias = pacientes.filter(paciente =>
+    normalizarNome(paciente.nome) === nome &&
+    (!apenasAguardandoTriagem || paciente.status === "triagem")
+  );
+  return correspondencias.length === 1 ? correspondencias[0] : null;
+}
+
+function removerPacienteRelacionado(db, registro) {
+  const paciente = localizarPaciente(db, registro);
+  const triagemId = registro.triagemId ?? registro.id;
+  if (paciente) {
+    db.pacientes = db.pacientes.filter(item => String(item.id) !== String(paciente.id));
+  }
+
+  if (Array.isArray(db.consultas)) {
+    db.consultas = db.consultas.filter(consulta =>
+      (triagemId === undefined || String(consulta.triagemId) !== String(triagemId)) &&
+      (!paciente || String(consulta.pacienteId) !== String(paciente.id))
+    );
+  }
+
+  return Boolean(paciente);
 }
 
 // USUARIOS
@@ -110,6 +149,9 @@ app.post("/triagem", (req, res) => {
   }
 
   const db = readDB();
+  db.pacientes = Array.isArray(db.pacientes) ? db.pacientes : [];
+  db.triagens = Array.isArray(db.triagens) ? db.triagens : [];
+  const pacienteRelacionado = localizarPaciente(db, { nome }, true);
 
   let risco = req.body.risco;
 
@@ -129,11 +171,14 @@ app.post("/triagem", (req, res) => {
     alergia: req.body.alergia,
     observacao: req.body.observacao,
     risco,
+    pacienteId: pacienteRelacionado ? pacienteRelacionado.id : null,
     status: "aguardando_medico",
     createdAt: new Date()
   };
 
-  db.triagens = db.triagens || [];
+  if (pacienteRelacionado) {
+    pacienteRelacionado.status = "aguardando_medico";
+  }
 
   try {
     db.triagens.push(triagem);
@@ -149,7 +194,102 @@ app.post("/triagem", (req, res) => {
 // LISTAR TRIAGENS
 app.get("/triagens", (req, res) => {
   const db = readDB();
-  res.json(db.triagens);
+  res.json(Array.isArray(db.triagens) ? db.triagens : []);
+});
+
+// INTERNACOES
+app.get("/internacoes", (req, res) => {
+  const db = readDB();
+  res.json(Array.isArray(db.internacoes) ? db.internacoes : []);
+});
+
+app.post("/internacoes", (req, res) => {
+  const db = readDB();
+  const body = req.body || {};
+  const triagens = Array.isArray(db.triagens) ? db.triagens : [];
+
+  if (body.triagemId === undefined || body.triagemId === null) {
+    return res.status(400).json({ erro: "Selecione um paciente para internar" });
+  }
+
+  const triagemIndex = triagens.findIndex(item =>
+    String(item.id) === String(body.triagemId)
+  );
+  if (triagemIndex === -1) {
+    return res.status(404).json({ erro: "Este paciente não está mais na fila médica" });
+  }
+
+  const triagem = triagens[triagemIndex];
+  const paciente = localizarPaciente(db, triagem);
+  const internacao = {
+    ...triagem,
+    id: Date.now(),
+    triagemId: triagem.id,
+    pacienteId: paciente ? paciente.id : triagem.pacienteId ?? null,
+    status: "aguardando_alta",
+    internadoEm: new Date().toISOString()
+  };
+  db.internacoes = Array.isArray(db.internacoes) ? db.internacoes : [];
+  db.internacoes.push(internacao);
+  triagens.splice(triagemIndex, 1);
+  db.triagens = triagens;
+  if (paciente) paciente.status = "internado";
+
+  try {
+    writeDB(db);
+  } catch (erro) {
+    console.error("Erro ao registrar internação:", erro);
+    return res.status(500).json({ erro: "Não foi possível registrar a internação" });
+  }
+
+  res.status(201).json({ internacao });
+});
+
+app.delete("/triagens/:id", (req, res) => {
+  const db = readDB();
+  const triagens = Array.isArray(db.triagens) ? db.triagens : [];
+  const indice = triagens.findIndex(item => String(item.id) === req.params.id);
+  if (indice === -1) {
+    return res.status(404).json({ erro: "Este paciente não está mais na fila médica" });
+  }
+
+  const [triagem] = triagens.splice(indice, 1);
+  db.triagens = triagens;
+  const cadastroRemovido = removerPacienteRelacionado(db, triagem);
+
+  try {
+    writeDB(db);
+  } catch (erro) {
+    console.error("Erro ao dar alta ao paciente:", erro);
+    return res.status(500).json({ erro: "Não foi possível dar alta ao paciente" });
+  }
+
+  res.json({ cadastroRemovido });
+});
+
+app.delete("/internacoes/:id", (req, res) => {
+  const db = readDB();
+  const internacoes = Array.isArray(db.internacoes) ? db.internacoes : [];
+  const indice = internacoes.findIndex(item => String(item.id) === req.params.id);
+  if (indice === -1) {
+    return res.status(404).json({ erro: "Esta internação não está mais ativa" });
+  }
+
+  const [internacao] = internacoes.splice(indice, 1);
+  db.internacoes = internacoes;
+  if (Array.isArray(db.triagens)) {
+    db.triagens = db.triagens.filter(item => String(item.id) !== String(internacao.triagemId));
+  }
+  const cadastroRemovido = removerPacienteRelacionado(db, internacao);
+
+  try {
+    writeDB(db);
+  } catch (erro) {
+    console.error("Erro ao dar alta ao paciente internado:", erro);
+    return res.status(500).json({ erro: "Não foi possível dar alta ao paciente" });
+  }
+
+  res.json({ cadastroRemovido });
 });
 
 // TV
@@ -296,6 +436,8 @@ app.post("/consulta", (req, res) => {
   const consulta = {
     id: Date.now(),
     paciente: triagens[triagemIndex].nome,
+    triagemId: triagens[triagemIndex].id,
+    pacienteId: triagens[triagemIndex].pacienteId ?? null,
     diagnostico: body.diagnostico,
     medicacao: medicamento.nome,
     obs: body.obs,

@@ -789,6 +789,141 @@ hr {
   margin-top: 0;
 }
 
+.medico-page .btn-internar {
+  background: linear-gradient(120deg, #b6f2ce, #dff8e8);
+  color: #247344;
+}
+
+.medico-page .btn-alta {
+  background: linear-gradient(120deg, #ffc1b9, #ffe0dc);
+  color: #963c35;
+}
+
+.medico-page .btn-internar:hover {
+  background: linear-gradient(120deg, #9ce8bc, #cef2dc);
+}
+
+.medico-page .btn-alta:hover {
+  background: linear-gradient(120deg, #f8aaa0, #ffd1ca);
+}
+
+.medico-acoes-destino {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #dceee7;
+}
+
+.medico-acoes-destino[hidden] {
+  display: none;
+}
+
+.medico-acoes-destino h3 {
+  margin: 0 0 6px;
+  color: #28627a;
+  font-size: 16px;
+}
+
+.medico-acoes-destino p {
+  margin: 0;
+  color: #66818b;
+  font-size: 13px;
+}
+
+.medico-acoes-destino-botoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.medico-acoes-destino-botoes button {
+  margin: 0;
+}
+
+.medico-consulta button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.medico-workspace {
+  display: grid;
+  min-height: calc(100vh - 80px);
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+}
+
+.medico-sidebar {
+  position: sticky;
+  top: 0;
+  min-height: calc(100vh - 80px);
+  padding: 22px 14px;
+  border-right: 1px solid #c9e6dc;
+  background: linear-gradient(180deg, #ffffff, #f0fff5);
+  box-shadow: 4px 0 14px rgba(24, 76, 91, 0.06);
+}
+
+.medico-sidebar-titulo {
+  margin: 0 10px 12px;
+  color: #66818b;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.medico-sidebar nav {
+  display: grid;
+  gap: 8px;
+}
+
+.medico-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #285568;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.medico-sidebar-link:hover,
+.medico-sidebar-link.active {
+  border-color: #c9e6dc;
+  background: linear-gradient(110deg, #e8f4ff, #e5f8ec);
+  color: #20566a;
+}
+
+.medico-sidebar-link:focus-visible {
+  outline: 3px solid rgba(40, 98, 122, 0.45);
+  outline-offset: 2px;
+}
+
+.medico-sidebar-link:hover {
+  transform: translateX(2px);
+}
+
+.medico-btn-atualizar {
+  width: auto;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.medico-internacao-status {
+  margin: 0 0 12px;
+  color: #66818b;
+  font-size: 14px;
+}
+
+.medico-internacao-status:empty {
+  display: none;
+}
+
 @media (max-width: 700px), (hover: none) {
   .medico-paciente-acoes {
     opacity: 1;
@@ -798,6 +933,36 @@ hr {
 }
 
 @media (max-width: 700px) {
+  .medico-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .medico-sidebar {
+    position: static;
+    min-height: 0;
+    padding: 10px 4%;
+    border-right: 0;
+    border-bottom: 1px solid #c9e6dc;
+  }
+
+  .medico-sidebar-titulo {
+    margin: 0 0 8px;
+  }
+
+  .medico-sidebar nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .medico-sidebar-link {
+    justify-content: center;
+    padding: 10px 8px;
+  }
+
+  .medico-workspace > .medico-container {
+    width: 96%;
+    margin: 14px auto;
+  }
+
   .medico-pacientes .medico-paciente-item {
     align-items: stretch;
     flex-direction: column;
@@ -805,8 +970,13 @@ hr {
   }
 
   .medico-paciente-acoes {
+    display: grid;
     flex: auto;
-    flex-direction: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .medico-internacoes .medico-paciente-acoes {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

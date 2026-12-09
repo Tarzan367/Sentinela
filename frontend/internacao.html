@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pacientes internados</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="medico-page">
+<header class="medico-navbar">
+  <div class="medico-nav-brand">
+    <div class="medico-logo-icon">🛏️</div>
+    <div>
+      <h1>Hospital Pro - Internação</h1>
+      <span>Acompanhamento de pacientes internados</span>
+    </div>
+  </div>
+  <nav class="medico-nav-user" aria-label="Ações do painel">
+    <span class="medico-user-pill">🛏️ Internação</span>
+    <a href="index.html" class="medico-btn-nav">🚪 Sair</a>
+  </nav>
+</header>
+
+<div class="medico-workspace">
+  <aside class="medico-sidebar" aria-label="Menu do setor médico">
+    <p class="medico-sidebar-titulo">Menu</p>
+    <nav>
+      <a class="medico-sidebar-link" href="medico.html">
+        <span aria-hidden="true">🩺</span> Médico
+      </a>
+      <a class="medico-sidebar-link active" href="internacao.html" aria-current="page">
+        <span aria-hidden="true">🛏️</span> Internação
+      </a>
+    </nav>
+  </aside>
+
+  <main class="container medico-container">
+    <div class="medico-layout">
+      <section class="medico-consulta" aria-labelledby="titulo-paciente-internado">
+        <div class="medico-card-header">
+          <h2 id="titulo-paciente-internado">Dar alta ao paciente</h2>
+        </div>
+        <div class="medico-card-body">
+          <div class="medico-form-group">
+            <label for="internacao-paciente">Paciente selecionado</label>
+            <input id="internacao-paciente" placeholder="Selecione um paciente na lista" readonly>
+          </div>
+          <div class="medico-form-group">
+            <label for="internacao-classificacao">Classificação de risco</label>
+            <input id="internacao-classificacao" placeholder="Classificação do paciente" readonly>
+          </div>
+          <div class="medico-form-group">
+            <label for="internacao-sintoma">Sintoma principal</label>
+            <input id="internacao-sintoma" placeholder="Sintoma informado na triagem" readonly>
+          </div>
+          <div class="medico-form-group">
+            <label for="internacao-observacoes">Resumo da internação</label>
+            <textarea id="internacao-observacoes" placeholder="Selecione um paciente internado" readonly></textarea>
+          </div>
+          <button id="botao-alta-internacao" class="medico-btn-full btn-alta" type="button"
+            onclick="darAlta()" disabled>Dar alta</button>
+        </div>
+      </section>
+
+      <aside class="medico-fila medico-internacoes" aria-labelledby="titulo-internacoes">
+        <div class="medico-card-header">
+          <h2 id="titulo-internacoes">Pacientes internados</h2>
+          <button class="medico-btn-atualizar" type="button" onclick="carregarInternacoes()">🔄 Atualizar</button>
+        </div>
+        <div class="medico-card-body">
+          <p id="internacao-status" class="medico-internacao-status" role="status" aria-live="polite">
+            Carregando pacientes internados...
+          </p>
+          <div id="lista-internacoes" class="medico-pacientes" aria-live="polite"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script>
+let internacoesCarregadas = [];
+let internacaoSelecionada = null;
+
+function adicionarDetalhe(container, rotulo, valor) {
+  const detalhe = document.createElement("p");
+  const titulo = document.createElement("strong");
+  titulo.textContent = `${rotulo}: `;
+  const texto = valor === null || valor === undefined || valor === ""
+    ? "Não informado"
+    : String(valor);
+  detalhe.append(titulo, document.createTextNode(texto));
+  container.appendChild(detalhe);
+}
+
+function formatarData(data) {
+  const dataInternacao = new Date(data);
+  return Number.isNaN(dataInternacao.getTime())
+    ? "Data não informada"
+    : dataInternacao.toLocaleString("pt-BR");
+}
+
+function renderizarInternacoes() {
+  const lista = document.getElementById("lista-internacoes");
+  const status = document.getElementById("internacao-status");
+  lista.replaceChildren();
+
+  if (internacoesCarregadas.length === 0) {
+    status.textContent = "Não há pacientes internados aguardando alta.";
+    limparInternacaoSelecionada();
+    return;
+  }
+
+  if (internacaoSelecionada && !internacoesCarregadas.some(
+    paciente => String(paciente.id) === String(internacaoSelecionada.id)
+  )) {
+    limparInternacaoSelecionada();
+  }
+
+  status.textContent = `${internacoesCarregadas.length} paciente(s) internado(s).`;
+
+  internacoesCarregadas.forEach((paciente, index) => {
+    const item = document.createElement("article");
+    item.className = "card medico-paciente-item";
+
+    const info = document.createElement("div");
+    info.className = "medico-paciente-info";
+
+    const cabecalho = document.createElement("div");
+    cabecalho.className = "medico-paciente-cabecalho";
+    const nome = document.createElement("h3");
+    nome.textContent = paciente.nome || "Paciente sem nome";
+    cabecalho.appendChild(nome);
+
+    if (paciente.risco) {
+      const risco = document.createElement("span");
+      risco.className = paciente.risco;
+      risco.textContent = paciente.risco;
+      cabecalho.appendChild(risco);
+    }
+
+    const detalhes = document.createElement("div");
+    detalhes.className = "medico-paciente-detalhes";
+    adicionarDetalhe(detalhes, "Internado em", formatarData(paciente.internadoEm));
+    adicionarDetalhe(detalhes, "Sintoma", paciente.sintoma || paciente.sintomas);
+    const temperatura = paciente.temperatura ?? paciente.temp;
+    adicionarDetalhe(
+      detalhes,
+      "Temperatura",
+      temperatura === null || temperatura === undefined
+        ? "Não informada"
+        : `${temperatura}°C`
+    );
+    adicionarDetalhe(detalhes, "Alergia", paciente.alergia || "Nenhuma");
+    adicionarDetalhe(detalhes, "Observação", paciente.observacao || paciente.observacoes || "Nenhuma");
+    info.append(cabecalho, detalhes);
+
+    const acoes = document.createElement("div");
+    acoes.className = "medico-paciente-acoes";
+    const botaoSelecionar = document.createElement("button");
+    botaoSelecionar.type = "button";
+    botaoSelecionar.textContent = "Selecionar";
+    botaoSelecionar.addEventListener("click", () => selecionarInternacao(index));
+    acoes.appendChild(botaoSelecionar);
+
+    item.append(info, acoes);
+    lista.appendChild(item);
+  });
+}
+
+function selecionarInternacao(index) {
+  const paciente = internacoesCarregadas[index];
+  if (!paciente) {
+    alert("Não foi possível localizar esta internação.");
+    return;
+  }
+
+  internacaoSelecionada = paciente;
+  document.getElementById("internacao-paciente").value = paciente.nome || "Paciente sem nome";
+  document.getElementById("internacao-classificacao").value = paciente.risco || "Não informada";
+  document.getElementById("internacao-sintoma").value =
+    paciente.sintoma || paciente.sintomas || "Não informado";
+  const temperatura = paciente.temperatura ?? paciente.temp;
+  document.getElementById("internacao-observacoes").value = [
+    `Internado em: ${formatarData(paciente.internadoEm)}`,
+    `Temperatura: ${temperatura === null || temperatura === undefined ? "Não informada" : `${temperatura}°C`}`,
+    `Alergia: ${paciente.alergia || "Nenhuma"}`,
+    `Observação: ${paciente.observacao || paciente.observacoes || "Nenhuma"}`
+  ].join("\n");
+  document.getElementById("botao-alta-internacao").disabled = false;
+}
+
+function limparInternacaoSelecionada() {
+  internacaoSelecionada = null;
+  document.getElementById("internacao-paciente").value = "";
+  document.getElementById("internacao-classificacao").value = "";
+  document.getElementById("internacao-sintoma").value = "";
+  document.getElementById("internacao-observacoes").value = "";
+  document.getElementById("botao-alta-internacao").disabled = true;
+}
+
+async function carregarInternacoes() {
+  const status = document.getElementById("internacao-status");
+  status.textContent = "Carregando pacientes internados...";
+
+  try {
+    const resposta = await fetch("/internacoes");
+    const dados = await resposta.json();
+    if (!resposta.ok) {
+      throw new Error(dados.erro || "Não foi possível carregar as internações.");
+    }
+    if (!Array.isArray(dados)) {
+      throw new Error("A resposta de internações está em formato inválido.");
+    }
+
+    internacoesCarregadas = dados;
+    renderizarInternacoes();
+  } catch (erro) {
+    status.textContent = `Erro ao carregar internações: ${erro.message}`;
+  }
+}
+
+async function darAlta() {
+  const paciente = internacaoSelecionada;
+  if (!paciente) {
+    alert("Não foi possível localizar esta internação.");
+    return;
+  }
+
+  if (!confirm(`Dar alta para ${paciente.nome}? O cadastro será removido.`)) return;
+
+  try {
+    const resposta = await fetch(`/internacoes/${encodeURIComponent(paciente.id)}`, {
+      method: "DELETE"
+    });
+    const dados = await resposta.json();
+    if (!resposta.ok) {
+      throw new Error(dados.erro || "Não foi possível dar alta ao paciente.");
+    }
+
+    const avisoCadastro = dados.cadastroRemovido
+      ? "O cadastro do paciente foi removido."
+      : "A internação foi removida; não havia cadastro de atendimento vinculado.";
+    alert(`Alta registrada para ${paciente.nome}. ${avisoCadastro}`);
+    limparInternacaoSelecionada();
+    await carregarInternacoes();
+  } catch (erro) {
+    alert(`Erro ao dar alta ao paciente: ${erro.message}`);
+  }
+}
+
+carregarInternacoes();
+</script>
+</body>
+</html>

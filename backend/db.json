@@ -40,7 +40,7 @@
       "nome": "jesus",
       "cpf": "0000000000000",
       "tipo": "Particular",
-      "status": "triagem",
+      "status": "internado",
       "createdAt": "2026-04-22T13:51:28.237Z"
     },
     {
@@ -48,7 +48,7 @@
       "nome": "kinder ovo ",
       "cpf": "6546468844",
       "tipo": "Particular",
-      "status": "triagem",
+      "status": "internado",
       "createdAt": "2026-04-22T14:41:28.454Z"
     },
     {
@@ -109,50 +109,6 @@
     }
   ],
   "triagens": [
-    {
-      "id": 1776170673545,
-      "nome": "test",
-      "sintomas": "teste",
-      "temp": "test",
-      "risco": "verde",
-      "alergia": "teste"
-    },
-    {
-      "id": 1776857490380,
-      "nome": "teste",
-      "sintomas": "",
-      "temp": "",
-      "risco": "vermelho",
-      "alergia": "",
-      "status": "aguardando_medico"
-    },
-    {
-      "id": 1776857571101,
-      "nome": "Emily",
-      "sintomas": "dor no olho",
-      "temp": "39",
-      "risco": "vermelho",
-      "alergia": "pipiro",
-      "status": "aguardando_medico"
-    },
-    {
-      "id": 1776865942693,
-      "nome": "jesus",
-      "sintomas": "dor no olho grego",
-      "temp": "40",
-      "risco": "vermelho",
-      "alergia": "mulher ",
-      "status": "aguardando_medico"
-    },
-    {
-      "id": 1776868937414,
-      "nome": "kinder ovo ",
-      "sintomas": "dor no olho grego ",
-      "temp": "44",
-      "risco": "vermelho",
-      "alergia": "mulher",
-      "status": "aguardando_medico"
-    },
     {
       "id": 1777895934510,
       "nome": "teste08",
@@ -470,6 +426,16 @@
       "medicacao": "trotradina",
       "obs": "oeydugasdgHED",
       "createdAt": "2026-12-04T15:06:13.064Z"
+    },
+    {
+      "id": 1796830355810,
+      "paciente": "test",
+      "triagemId": 1776170673545,
+      "pacienteId": null,
+      "diagnostico": "asdkçãsdjk",
+      "medicacao": "Paracetamol",
+      "obs": "sdsdsdfsdfasdfasdfasd",
+      "createdAt": "2026-12-09T15:32:35.810Z"
     }
   ],
   "tvChamadas": [
@@ -501,10 +467,60 @@
     {
       "id": 1795778779579,
       "nome": "Paracetamol",
-      "quantidade": 20,
+      "quantidade": 19,
       "unidade": "cápsulas",
       "categoria": "Antibiótico",
       "createdAt": "2026-11-27T11:26:19.579Z"
+    }
+  ],
+  "internacoes": [
+    {
+      "id": 1796830376815,
+      "nome": "teste",
+      "sintomas": "",
+      "temp": "",
+      "risco": "vermelho",
+      "alergia": "",
+      "status": "aguardando_alta",
+      "triagemId": 1776857490380,
+      "pacienteId": null,
+      "internadoEm": "2026-12-09T15:32:56.815Z"
+    },
+    {
+      "id": 1796830578315,
+      "nome": "Emily",
+      "sintomas": "dor no olho",
+      "temp": "39",
+      "risco": "vermelho",
+      "alergia": "pipiro",
+      "status": "aguardando_alta",
+      "triagemId": 1776857571101,
+      "pacienteId": null,
+      "internadoEm": "2026-12-09T15:36:18.315Z"
+    },
+    {
+      "id": 1796830601932,
+      "nome": "jesus",
+      "sintomas": "dor no olho grego",
+      "temp": "40",
+      "risco": "vermelho",
+      "alergia": "mulher ",
+      "status": "aguardando_alta",
+      "triagemId": 1776865942693,
+      "pacienteId": 1776865888237,
+      "internadoEm": "2026-12-09T15:36:41.932Z"
+    },
+    {
+      "id": 1796830803813,
+      "nome": "kinder ovo ",
+      "sintomas": "dor no olho grego ",
+      "temp": "44",
+      "risco": "vermelho",
+      "alergia": "mulher",
+      "status": "aguardando_alta",
+      "triagemId": 1776868937414,
+      "pacienteId": 1776868888454,
+      "internadoEm": "2026-12-09T15:40:03.813Z"
     }
   ]
 }

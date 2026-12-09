@@ -23,6 +23,19 @@
   </nav>
 </header>
 
+<div class="medico-workspace">
+  <aside class="medico-sidebar" aria-label="Menu do setor médico">
+    <p class="medico-sidebar-titulo">Menu</p>
+    <nav>
+      <a class="medico-sidebar-link active" href="medico.html" aria-current="page">
+        <span aria-hidden="true">🩺</span> Médico
+      </a>
+      <a class="medico-sidebar-link" href="internacao.html">
+        <span aria-hidden="true">🛏️</span> Internação
+      </a>
+    </nav>
+  </aside>
+
 <main class="container medico-container">
   <section class="medico-avisos" aria-label="Pacientes aguardando por classificação" aria-live="polite">
     <div class="medico-avisos-lista">
@@ -53,7 +66,7 @@
   <div class="medico-layout">
     <section class="medico-consulta" aria-labelledby="titulo-consulta">
       <div class="medico-card-header">
-        <h2 id="titulo-consulta">Consulta</h2>
+        <h2 id="titulo-consulta">Diagnosticar paciente</h2>
       </div>
       <div class="medico-card-body">
         <div class="medico-form-group">
@@ -74,7 +87,14 @@
           <label for="obs">Observações</label>
           <textarea id="obs" placeholder="Adicione observações sobre o atendimento"></textarea>
         </div>
-        <button class="medico-btn-full" onclick="salvar()">Salvar consulta</button>
+        <section class="medico-acoes-destino" id="acoes-paciente" aria-label="Ações do paciente selecionado" hidden>
+          <h3>Destino do paciente</h3>
+          <p>Escolha o encaminhamento para o paciente selecionado.</p>
+          <div class="medico-acoes-destino-botoes">
+            <button class="btn-internar" type="button" onclick="internar()">Internar</button>
+            <button class="btn-alta" type="button" onclick="darAlta()">Alta</button>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -88,6 +108,7 @@
     </aside>
   </div>
 </main>
+</div>
 
 <script>
 
@@ -145,6 +166,17 @@ function atualizarAvisos(triagens) {
   });
 }
 
+function limparConsultaSeSelecionado(paciente) {
+  if (!triagemSelecionada || String(triagemSelecionada.id) !== String(paciente.id)) return;
+
+  document.getElementById("paciente").value = "";
+  document.getElementById("diagnostico").value = "";
+  document.getElementById("medicacao").value = "";
+  document.getElementById("obs").value = "";
+  triagemSelecionada = null;
+  document.getElementById("acoes-paciente").hidden = true;
+}
+
 function selecionar(index) {
   const t = triagensCarregadas[index];
   if (!t) {
@@ -153,6 +185,7 @@ function selecionar(index) {
   }
 
   triagemSelecionada = t;
+  document.getElementById("acoes-paciente").hidden = false;
   document.getElementById("paciente").value = t.nome;
   document.getElementById("obs").value = t.observacao || "";
 
@@ -199,6 +232,63 @@ async function chamarNaTV(index) {
     alert(`Paciente ${paciente.nome} chamado no guichê ${numeroGuiche}.`);
   } catch (erro) {
     alert(`Erro ao chamar paciente na TV: ${erro.message}`);
+  }
+}
+
+async function internar() {
+  const paciente = triagemSelecionada;
+  if (!paciente) {
+    alert("Não foi possível localizar este paciente.");
+    return;
+  }
+
+  if (!confirm(`Deseja internar ${paciente.nome}?`)) return;
+
+  try {
+    const resposta = await fetch("/internacoes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ triagemId: paciente.id })
+    });
+    const dados = await resposta.json();
+    if (!resposta.ok) {
+      throw new Error(dados.erro || "Não foi possível internar o paciente.");
+    }
+
+    alert(`${paciente.nome} foi enviado para a lista de internação.`);
+    limparConsultaSeSelecionado(paciente);
+    await carregar();
+  } catch (erro) {
+    alert(`Erro ao internar paciente: ${erro.message}`);
+  }
+}
+
+async function darAlta() {
+  const paciente = triagemSelecionada;
+  if (!paciente) {
+    alert("Não foi possível localizar este paciente.");
+    return;
+  }
+
+  if (!confirm(`Dar alta para ${paciente.nome}? O cadastro será removido.`)) return;
+
+  try {
+    const resposta = await fetch(`/triagens/${encodeURIComponent(paciente.id)}`, {
+      method: "DELETE"
+    });
+    const dados = await resposta.json();
+    if (!resposta.ok) {
+      throw new Error(dados.erro || "Não foi possível dar alta ao paciente.");
+    }
+
+    const avisoCadastro = dados.cadastroRemovido
+      ? "O cadastro do paciente foi removido."
+      : "O paciente saiu da fila, mas não havia cadastro de atendimento vinculado para remover.";
+    alert(`Alta registrada para ${paciente.nome}. ${avisoCadastro}`);
+    limparConsultaSeSelecionado(paciente);
+    await carregar();
+  } catch (erro) {
+    alert(`Erro ao dar alta ao paciente: ${erro.message}`);
   }
 }
 
@@ -272,6 +362,7 @@ async function salvar() {
     document.getElementById("medicacao").value = "";
     document.getElementById("obs").value = "";
     triagemSelecionada = null;
+    document.getElementById("acoes-paciente").hidden = true;
     try {
       await carregar();
     } catch (erroAtualizacao) {
