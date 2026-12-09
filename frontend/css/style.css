@@ -521,8 +521,7 @@ hr {
 
 .medico-page {
   min-height: 100vh;
-  background: #effaff;
-  background-image: none;
+  background-color: #effaff;
 }
 
 .medico-navbar {
@@ -819,8 +818,7 @@ hr {
 
 .app-page {
   min-height: 100vh;
-  background: #effaff;
-  background-image: none;
+  background-color: #effaff;
 }
 
 .app-navbar {
@@ -1062,8 +1060,7 @@ hr {
 .login-page {
   min-height: 100vh;
   height: auto;
-  background: #effaff;
-  background-image: none;
+  background-color: #effaff;
 }
 
 .login-container {
