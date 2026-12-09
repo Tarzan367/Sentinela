@@ -1,70 +1,93 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-br">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Médico</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body>
-
-<a class="login-back-button" href="index.html">← Voltar ao login</a>
-
-<div class="container medico-container">
-
-  <div class="medico-cabecalho">
-    <h2>🩺 Painel Médico</h2>
-    <button type="button" onclick="window.open('tv.html', '_blank', 'noopener')">Ver TV</button>
+<body class="medico-page">
+<header class="medico-navbar">
+  <div class="medico-nav-brand">
+    <div class="medico-logo-icon">🩺</div>
+    <div>
+      <h1>Hospital Pro - Painel Médico</h1>
+      <span>Atendimento e acompanhamento de pacientes</span>
+    </div>
   </div>
+  <nav class="medico-nav-user" aria-label="Ações do painel">
+    <span class="medico-user-pill">🩺 Médico</span>
+    <button type="button" onclick="window.open('tv.html', '_blank', 'noopener')">📺 Ver TV</button>
+    <a href="index.html" class="medico-btn-nav">🚪 Sair</a>
+  </nav>
+</header>
+
+<main class="container medico-container">
+  <section class="medico-avisos" aria-label="Pacientes aguardando por classificação" aria-live="polite">
+    <div class="medico-avisos-lista">
+      <div class="medico-aviso-card">
+        <div class="medico-aviso-icone medico-aviso-vermelho">🔴</div>
+        <div>
+          <div class="medico-aviso-valor" id="total-vermelho">0</div>
+          <div class="medico-aviso-rotulo">Pacientes vermelhos</div>
+        </div>
+      </div>
+      <div class="medico-aviso-card">
+        <div class="medico-aviso-icone medico-aviso-amarelo">🟡</div>
+        <div>
+          <div class="medico-aviso-valor" id="total-amarelo">0</div>
+          <div class="medico-aviso-rotulo">Pacientes amarelos</div>
+        </div>
+      </div>
+      <div class="medico-aviso-card">
+        <div class="medico-aviso-icone medico-aviso-verde">🟢</div>
+        <div>
+          <div class="medico-aviso-valor" id="total-verde">0</div>
+          <div class="medico-aviso-rotulo">Pacientes verdes</div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <div class="medico-layout">
     <section class="medico-consulta" aria-labelledby="titulo-consulta">
-      <h3 id="titulo-consulta">Consulta</h3>
-
-      <input id="paciente" placeholder="Paciente" readonly>
-
-      <input id="diagnostico" placeholder="Diagnóstico">
-
-      <select id="medicacao">
-        <option value="">Selecione a medicação</option>
-      </select>
-
-      <textarea id="obs" placeholder="Observações"></textarea>
-
-      <button onclick="salvar()">Salvar</button>
-
-      <section class="medico-avisos" aria-label="Pacientes aguardando por classificação" aria-live="polite">
-        <div class="medico-avisos-lista">
-          <div class="medico-aviso-card">
-            <div class="medico-aviso-icone medico-aviso-vermelho">🔴</div>
-            <div>
-              <div class="medico-aviso-valor" id="total-vermelho">0</div>
-              <div class="medico-aviso-rotulo">Pacientes vermelhos</div>
-            </div>
-          </div>
-          <div class="medico-aviso-card">
-            <div class="medico-aviso-icone medico-aviso-amarelo">🟡</div>
-            <div>
-              <div class="medico-aviso-valor" id="total-amarelo">0</div>
-              <div class="medico-aviso-rotulo">Pacientes amarelos</div>
-            </div>
-          </div>
-          <div class="medico-aviso-card">
-            <div class="medico-aviso-icone medico-aviso-verde">🟢</div>
-            <div>
-              <div class="medico-aviso-valor" id="total-verde">0</div>
-              <div class="medico-aviso-rotulo">Pacientes verdes</div>
-            </div>
-          </div>
+      <div class="medico-card-header">
+        <h2 id="titulo-consulta">Consulta</h2>
+      </div>
+      <div class="medico-card-body">
+        <div class="medico-form-group">
+          <label for="paciente">Paciente</label>
+          <input id="paciente" placeholder="Selecione um paciente na fila" readonly>
         </div>
-      </section>
+        <div class="medico-form-group">
+          <label for="diagnostico">Diagnóstico</label>
+          <input id="diagnostico" placeholder="Informe o diagnóstico">
+        </div>
+        <div class="medico-form-group">
+          <label for="medicacao">Medicação</label>
+          <select id="medicacao">
+            <option value="">Selecione a medicação</option>
+          </select>
+        </div>
+        <div class="medico-form-group">
+          <label for="obs">Observações</label>
+          <textarea id="obs" placeholder="Adicione observações sobre o atendimento"></textarea>
+        </div>
+        <button class="medico-btn-full" onclick="salvar()">Salvar consulta</button>
+      </div>
     </section>
 
     <aside class="medico-fila" aria-labelledby="titulo-pacientes">
-      <h3 id="titulo-pacientes">Pacientes para diagnóstico</h3>
-      <div id="triagens" class="medico-pacientes"></div>
+      <div class="medico-card-header">
+        <h2 id="titulo-pacientes">Pacientes para diagnóstico</h2>
+      </div>
+      <div class="medico-card-body">
+        <div id="triagens" class="medico-pacientes"></div>
+      </div>
     </aside>
   </div>
-
-</div>
+</main>
 
 <script>
 
@@ -83,29 +106,25 @@ function carregar() {
 
       data.forEach((t, index) => {
         div.innerHTML += `
-          <div class="card">
-            <h3>${t.nome}</h3>
-
-            <p><b>Sintoma:</b> ${t.sintoma || "Não informado"}</p>
-
-            <p><b>Temperatura:</b> ${t.temperatura || "Não informada"}°C</p>
-
-            <p>
-              <span class="${t.risco}">
-                ${t.risco}
-              </span>
-            </p>
-
-            <p><b>Alergia:</b> ${t.alergia || "Nenhuma"}</p>
-
-            <p><b>Observação:</b> ${t.observacao || "Nenhuma"}</p>
-
-            <button onclick="selecionar(${index})">
-              Atender
-            </button>
-            <button class="btn-chamar-tv" onclick="chamarNaTV(${index})">
-              📺 Chamar na TV
-            </button>
+          <div class="card medico-paciente-item">
+            <div class="medico-paciente-info">
+              <div class="medico-paciente-cabecalho">
+                <h3>${t.nome}</h3>
+                <span class="${t.risco}">${t.risco}</span>
+              </div>
+              <div class="medico-paciente-detalhes">
+                <p><b>Sintoma:</b> ${t.sintoma || "Não informado"}</p>
+                <p><b>Temperatura:</b> ${t.temperatura || "Não informada"}°C</p>
+                <p><b>Alergia:</b> ${t.alergia || "Nenhuma"}</p>
+                <p><b>Observação:</b> ${t.observacao || "Nenhuma"}</p>
+              </div>
+            </div>
+            <div class="medico-paciente-acoes">
+              <button onclick="selecionar(${index})">Atender</button>
+              <button class="btn-chamar-tv" onclick="chamarNaTV(${index})">
+                📺 Chamar na TV
+              </button>
+            </div>
           </div>
         `;
       });
