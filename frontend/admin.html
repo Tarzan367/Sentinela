@@ -1,40 +1,65 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - cadastro Simples</title>
+    <title>Administração de usuários</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-    
-<div class="container">
-  <a class="login-back-button" href="index.html">← Voltar ao login</a>
+<body class="app-page">
+<header class="app-navbar">
+  <div class="app-nav-brand">
+    <div class="app-logo-icon">⚙️</div>
+    <div>
+      <h1>Hospital Pro - Administração</h1>
+      <span>Gerenciamento de usuários e setores</span>
+    </div>
+  </div>
+  <nav class="app-nav-actions" aria-label="Navegação">
+    <span class="app-user-pill">⚙️ Administrador</span>
+    <a class="app-nav-link" href="almoxerifado.html">📦 Almoxarifado</a>
+    <a class="app-nav-link" href="index.html">🚪 Voltar ao login</a>
+  </nav>
+</header>
 
-  <button type="button" class="btn-almoxerifado"
-  onclick="window.location.href='almoxerifado.html'"> 📦 Acessar Almoxerifado</button>
-  <h2>👤Cadastrar Usuário</h2>
-   
-  <form id="formUsuario">
-    <input type="text" id="usuario" placeholder="Nome de Usuário 
-    (Login)" required>
-    <input type="password" id="senha" placeholder="Senha" required>
+<main class="container app-container">
+  <div class="admin-layout">
+    <section class="app-card" aria-labelledby="titulo-cadastro-usuario">
+      <div class="app-card-header">
+        <h2 id="titulo-cadastro-usuario">Cadastrar usuário</h2>
+      </div>
+      <div class="app-card-body">
+        <form id="formUsuario">
+          <div class="app-form-group">
+            <label for="usuario">Nome de usuário (login)</label>
+            <input type="text" id="usuario" placeholder="Nome de usuário" required>
+          </div>
+          <div class="app-form-group">
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" placeholder="Senha" required>
+          </div>
+          <div class="app-form-group">
+            <label for="tipo">Setor</label>
+            <select id="tipo" required>
+              <option value="">Selecione o setor</option>
+              <option value="atendimento">Atendimento</option>
+              <option value="triagem">Triagem</option>
+              <option value="medico">Médico</option>
+            </select>
+          </div>
+          <button type="submit">Cadastrar usuário</button>
+        </form>
+      </div>
+    </section>
 
-    <select id="tipo" required>
-        <option value="">Selecione</option>
-        <option value="atendimento">atendimento</option>
-        <option value="triagem">Triagem</option>
-        <option value="medico">Médico</option>
-    </select>
-
-    <button type="submit">cadastrar Usuário</button>
-  </form>
-
-  <hr>
-
-  <h3>Usuários Cadastrados</h3>
-  <div id="listaUsuarios"></div>
- </div>
+    <section class="app-card" aria-labelledby="titulo-usuarios">
+      <div class="app-card-header">
+        <h2 id="titulo-usuarios">Usuários cadastrados</h2>
+      </div>
+      <div class="app-card-body admin-user-list" id="listaUsuarios"></div>
+    </section>
+  </div>
+</main>
 
  <script>
     async function lerResposta(res) {

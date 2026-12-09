@@ -1,16 +1,25 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-br">
 <head>
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hospital Empatia Sempre - Login</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="login-page">
 <div class="container login-container">
-  <img src="" alt="">
+  <div class="login-brand-icon" aria-hidden="true">🏥</div>
   <h2>Hospital Empatia sempre</h2>
-  <input id="usuario" placeholder="Usuário">
-  <input id="senha" type="password" placeholder="Senha">
-  <button onclick="login()">Entrar</button>
-  <p id="loginErro" role="alert" hidden></p>
+  <div class="app-form-group">
+    <label for="usuario">Usuário</label>
+    <input id="usuario" placeholder="Informe seu usuário" autocomplete="username">
+  </div>
+  <div class="app-form-group">
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" placeholder="Informe sua senha" autocomplete="current-password">
+  </div>
+  <button type="button" onclick="login()">Entrar</button>
+  <p id="loginErro" class="app-feedback" role="alert" hidden></p>
 </div>
 
 <script>

@@ -19,6 +19,11 @@
       "usuario": "Felipe",
       "senha": "tarzan",
       "tipo": "medico"
+    },
+    {
+      "usuario": "oioi",
+      "senha": "kakaka",
+      "tipo": "atendimento"
     }
   ],
   "pacientes": [

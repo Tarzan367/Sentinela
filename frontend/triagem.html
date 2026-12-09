@@ -1,82 +1,90 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-<meta charset="UTF-8">
-<title>Triagem</title>
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Triagem hospitalar</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-<a class="login-back-button" href="index.html">← Voltar ao login</a>
-<div class="container">
-
-  <!-- Cabeçalho com botão da TV -->
-  <div class="triagem-cabecalho">
-   <h2>🏥 Triagem Hospitalar</h2>
-   <button class="btn-abrir-tv"
-   onclick="window.open('tv.html','_blank')">📺
-   Abrir Tela da TV</button>
-  </div>
-
-  <!-- Fila de pacientes do Atendimento criada para mostrar
-    quem pode ser chamado na TV -->
-  <div class="pacientes-fila">
-    <h3>
-      Pacientes Cadastros no Atendimento
-      <span>Clique em "Chamar na TV" para
-        chamar ao guichê</span>
-    </h3>
-    <div id="fila-pacientes">
-      <p class="texto-secundario fila-carregando">Carregando...</p>
+<body class="app-page">
+<header class="app-navbar">
+  <div class="app-nav-brand">
+    <div class="app-logo-icon">🏥</div>
+    <div>
+      <h1>Hospital Pro - Triagem</h1>
+      <span>Classificação de risco e encaminhamento</span>
     </div>
-    <button class="btn-atualizar" onclick="carregarPacientes()">
-        🔄️
-        Atualizar
-        lista</button>
   </div>
-  <input id="nome" placeholder="Nome">
+  <nav class="app-nav-actions" aria-label="Navegação">
+    <span class="app-user-pill">🏥 Triagem</span>
+    <a class="app-nav-link" href="index.html">🚪 Voltar ao login</a>
+  </nav>
+</header>
 
-<select id="sintoma">
+<main class="container app-container">
+  <div class="triagem-layout">
+    <section class="app-card pacientes-fila" aria-labelledby="titulo-fila">
+      <div class="app-card-header triagem-fila-header">
+        <div>
+          <h2 id="titulo-fila">Pacientes aguardando triagem</h2>
+          <p class="texto-secundario">Selecione um paciente para chamar ao guichê.</p>
+        </div>
+        <button class="btn-abrir-tv" onclick="window.open('tv.html','_blank')">📺 Abrir TV</button>
+      </div>
+      <div class="app-card-body">
+        <div id="fila-pacientes">
+          <p class="texto-secundario fila-carregando">Carregando...</p>
+        </div>
+        <button class="btn-atualizar" onclick="carregarPacientes()">🔄️ Atualizar lista</button>
+      </div>
+    </section>
 
-<option value="">Selecione</option>
-<option value="dor_leve">Dor leve</option>
-<option value="resfriado">Resfriado</option>
-<option value="coriza">Coriza</option>
-<option value="tosse">Tosse</option>
-<option value="febre">Febre</option>
-<option value="vomito">Vômito</option>
-<option value="diarreia">Diarreia</option>
-<option value="falta_ar_moderada">Falta de ar moderada</option>
-<option value="falta_ar_grave">Falta de ar grave</option>
-<option value="infarto">Suspeita de infarto</option>
-<option value="avc">Suspeita de AVC</option>
-<option value="convulsao">Convulsão</option>
-<option value="hemorragia">Hemorragia</option>
-
-</select>
-
-<input
-  id="temp"
-  type="number"
-  placeholder="Temperatura"
-/>
-
-<input
-  id="alergia"
-  placeholder="Alergias"
-/>
-
-<textarea
-  id="observacao"
-  placeholder="Observações"
-></textarea>
-
-<div id="resultado"></div>
-
-<button id="salvar-triagem" onclick="salvar()">
-Salvar Triagem
-</button>
-
-</div>
+    <section class="app-card" aria-labelledby="titulo-form-triagem">
+      <div class="app-card-header">
+        <h2 id="titulo-form-triagem">Registrar triagem</h2>
+      </div>
+      <div class="app-card-body">
+        <div class="app-form-group">
+          <label for="nome">Nome do paciente</label>
+          <input id="nome" placeholder="Nome">
+        </div>
+        <div class="app-form-group">
+          <label for="sintoma">Sintoma principal</label>
+          <select id="sintoma">
+            <option value="">Selecione</option>
+            <option value="dor_leve">Dor leve</option>
+            <option value="resfriado">Resfriado</option>
+            <option value="coriza">Coriza</option>
+            <option value="tosse">Tosse</option>
+            <option value="febre">Febre</option>
+            <option value="vomito">Vômito</option>
+            <option value="diarreia">Diarreia</option>
+            <option value="falta_ar_moderada">Falta de ar moderada</option>
+            <option value="falta_ar_grave">Falta de ar grave</option>
+            <option value="infarto">Suspeita de infarto</option>
+            <option value="avc">Suspeita de AVC</option>
+            <option value="convulsao">Convulsão</option>
+            <option value="hemorragia">Hemorragia</option>
+          </select>
+        </div>
+        <div class="app-form-group">
+          <label for="temp">Temperatura (°C)</label>
+          <input id="temp" type="number" placeholder="Temperatura">
+        </div>
+        <div class="app-form-group">
+          <label for="alergia">Alergias</label>
+          <input id="alergia" placeholder="Alergias">
+        </div>
+        <div class="app-form-group">
+          <label for="observacao">Observações</label>
+          <textarea id="observacao" placeholder="Observações"></textarea>
+        </div>
+        <div id="resultado" class="triagem-resultado" aria-live="polite"></div>
+        <button id="salvar-triagem" onclick="salvar()">Salvar triagem</button>
+      </div>
+    </section>
+  </div>
+</main>
 
 <script>
 

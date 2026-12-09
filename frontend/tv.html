@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +10,7 @@
 
         body {
           background-color: #effaff;
+          background-image: none;
           display: flex;
           justify-content: center;
           align-items: center;
@@ -35,9 +36,9 @@
           gap: 18px;
         }
          .box {
-          background: linear-gradient(145deg, rgba(255, 255, 255, 0.97), rgba(224, 255, 234, 0.95));
-          border: 2px solid rgba(255, 255, 255, 0.85);
-          border-radius: 15px;
+          background: linear-gradient(145deg, #ffffff, #f0fff5);
+          border: 1px solid #c9e6dc;
+          border-radius: 12px;
           padding: 20px;
           display: flex;
           flex-direction: column;
@@ -115,13 +116,60 @@
           50% { opacity: 0.3; }
         }
         .flash { animation: flash 0.5s ease 3; }
+
+        @media (max-width: 760px) {
+          body {
+            display: block;
+            height: auto;
+            min-height: 100vh;
+            overflow: auto;
+            padding: 16px;
+          }
+
+          .tv-container {
+            width: min(100%, 720px);
+            height: auto;
+            min-height: calc(100vh - 32px);
+            flex-direction: column;
+            gap: 14px;
+          }
+
+          .left-panel,
+          .right-panel {
+            width: 100%;
+            gap: 14px;
+          }
+
+          .right-panel {
+            order: -1;
+          }
+
+          .box-title,
+          .history-box .box-title {
+            font-size: clamp(16px, 4vw, 22px);
+          }
+
+          .local-number {
+            font-size: clamp(64px, 18vw, 120px);
+          }
+
+          .local-type,
+          #history-list {
+            font-size: clamp(14px, 3.5vw, 20px);
+          }
+
+          .patient-name {
+            font-size: clamp(36px, 10vw, 72px);
+          }
+
+          .logo-text {
+            font-size: clamp(20px, 5vw, 36px);
+          }
+        }
     </style>
     <title>Mídia Indoor - TV</title>
 </head>
 <body>
-
-<a class="login-back-button" href="index.html">← Voltar ao login</a>
-
 <div class="tv-container">
   <div class="left-panel">
     <div class="box local-box">

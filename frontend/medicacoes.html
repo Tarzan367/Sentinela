@@ -1,21 +1,37 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-br">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medicações prescritas</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body>
+<body class="app-page">
+<header class="app-navbar">
+  <div class="app-nav-brand">
+    <div class="app-logo-icon">💊</div>
+    <div>
+      <h1>Hospital Pro - Medicações</h1>
+      <span>Acompanhamento das prescrições médicas</span>
+    </div>
+  </div>
+  <nav class="app-nav-actions" aria-label="Navegação">
+    <span class="app-user-pill">💊 Prescrições</span>
+    <a class="app-nav-link" href="index.html">🚪 Voltar ao login</a>
+  </nav>
+</header>
 
-<a class="login-back-button" href="index.html">← Voltar ao login</a>
-
-<div class="container">
-
-  <h2>💊 Medicações Prescritas</h2>
-
-  <!-- IMPLEMENTADO: local onde a lista de medicações será exibida -->
-  <div id="listaMedicacoes"></div>
-
-</div>
+<main class="container app-container">
+  <section class="app-card" aria-labelledby="titulo-medicacoes">
+    <div class="app-card-header">
+      <h2 id="titulo-medicacoes">Medicações prescritas</h2>
+    </div>
+    <div class="app-card-body">
+      <div id="listaMedicacoes" class="prescricoes-lista"></div>
+    </div>
+  </section>
+</main>
 
 <script>
 
