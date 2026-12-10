@@ -1144,6 +1144,10 @@ hr {
   gap: 0 16px;
 }
 
+.atendimento-form-grid #sexoOutroGrupo {
+  grid-column: 2;
+}
+
 .admin-layout,
 .triagem-layout {
   display: grid;
@@ -1300,6 +1304,10 @@ hr {
 
   .atendimento-form-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .atendimento-form-grid #sexoOutroGrupo {
+    grid-column: 1;
   }
 
   .app-card-header,

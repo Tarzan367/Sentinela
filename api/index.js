@@ -119,25 +119,63 @@ app.post("/login", (req, res) => {
 
 // ATENDIMENTO
 app.post("/atendimento", (req, res) => {
-  const db = readDB();
+  const body = req.body || {};
+  const nome = typeof body.nome === "string" ? body.nome.trim() : "";
+  const cpf = typeof body.cpf === "string" ? body.cpf.trim() : "";
+  const sexo = typeof body.sexo === "string" ? body.sexo.trim() : "";
+  const sexoOutro = typeof body.sexoOutro === "string" ? body.sexoOutro.trim() : "";
+  const estadoCivil = typeof body.estadoCivil === "string" ? body.estadoCivil.trim() : "";
 
-  if (db.pacientes.some(paciente => paciente.cpf === req.body.cpf)) {
-    return res.status(409).json({ erro: "esse cpf já foi cadastrado" });
+  if (!nome) {
+    return res.status(400).json({ erro: "Informe o nome do paciente" });
   }
 
-  const paciente = {
-    id: Date.now(),
-    nome: req.body.nome,
-    cpf: req.body.cpf,
-    tipo: req.body.tipo,
-    status: "triagem",
-    createdAt: new Date()
-  };
+  if (!/^[0-9]{11}$/.test(cpf)) {
+    return res.status(400).json({ erro: "CPF deve conter exatamente 11 números." });
+  }
 
-  db.pacientes.push(paciente);
-  writeDB(db);
+  if (!["masculino", "feminino", "outro"].includes(sexo)) {
+    return res.status(400).json({ erro: "Selecione uma opção para o sexo." });
+  }
 
-  res.json(paciente);
+  if (sexo === "outro" && !sexoOutro) {
+    return res.status(400).json({ erro: "Preencha o campo \"Nos informe\"." });
+  }
+
+  if (!["casado", "solteiro", "divorciado"].includes(estadoCivil)) {
+    return res.status(400).json({ erro: "Selecione o estado civil." });
+  }
+
+  try {
+    const db = readDB();
+    db.pacientes = Array.isArray(db.pacientes) ? db.pacientes : [];
+
+    if (db.pacientes.some(paciente => paciente.cpf === cpf)) {
+      return res.status(409).json({ erro: "Esse CPF já foi cadastrado." });
+    }
+
+    const paciente = {
+      id: Date.now(),
+      nome,
+      cpf,
+      sexo,
+      sexoOutro,
+      estadoCivil,
+      tipo: body.tipo,
+      status: "triagem",
+      createdAt: new Date()
+    };
+
+    db.pacientes.push(paciente);
+    writeDB(db);
+
+    return res.status(201).json(paciente);
+  } catch (erro) {
+    console.error("Erro ao cadastrar paciente:", erro);
+    return res.status(500).json({
+      erro: `Não foi possível salvar o cadastro: ${erro instanceof Error ? erro.message : String(erro)}`
+    });
+  }
 });
 
 // TRIAGEM

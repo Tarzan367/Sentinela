@@ -106,6 +106,14 @@
       "tipo": "Convenio",
       "status": "triagem",
       "createdAt": "2026-08-17T15:32:32.656Z"
+    },
+    {
+      "id": 1796910149144,
+      "nome": "Felipe",
+      "cpf": "93939393993",
+      "tipo": "Convenio",
+      "status": "triagem",
+      "createdAt": "2026-12-10T13:42:29.144Z"
     }
   ],
   "triagens": [
@@ -232,6 +240,18 @@
       "risco": "vermelho",
       "status": "aguardando_medico",
       "createdAt": "2026-08-06T15:11:58.535Z"
+    },
+    {
+      "id": 1796908744478,
+      "nome": "adevaldo",
+      "sintoma": "falta_ar_moderada",
+      "temperatura": 39,
+      "alergia": "dipirona",
+      "observacao": "ele tem dificuldades para respirar com frenquência",
+      "risco": "vermelho",
+      "pacienteId": null,
+      "status": "aguardando_medico",
+      "createdAt": "2026-12-10T13:19:04.478Z"
     }
   ],
   "consultas": [

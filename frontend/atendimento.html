@@ -43,7 +43,15 @@
         </div>
         <div class="app-form-group">
           <label for="sexo">Sexo</label>
-          <input id="sexo" placeholder="Sexo">
+          <select id="sexo" required onchange="atualizarCampoSexo()">
+            <option value="">Selecione</option>
+            <option value="masculino">Masculino</option>
+            <option value="feminino">Feminino</option>
+            <option value="outro">Outro</option>
+          </select>
+        </div>
+        <div class="app-form-group" id="sexoOutroGrupo" hidden>
+          <input id="sexoOutro" placeholder="Nos informe">
         </div>
         <div class="app-form-group">
           <label for="nomeMãe">Nome da mãe</label>
@@ -51,7 +59,12 @@
         </div>
         <div class="app-form-group">
           <label for="estadoCivil">Estado civil</label>
-          <input id="estadoCivil" placeholder="Estado Civil">
+          <select id="estadoCivil" required>
+            <option value="">Selecione</option>
+            <option value="casado">Casado(a)</option>
+            <option value="solteiro">Solteiro(a)</option>
+            <option value="divorciado">Divorciado(a)</option>
+          </select>
         </div>
         <div class="app-form-group">
           <label for="endereco">Endereço</label>
@@ -87,6 +100,17 @@
 </main>
 
 <script>
+function atualizarCampoSexo(){
+ const sexo = document.getElementById("sexo").value;
+ const campoOutro = document.getElementById("sexoOutro");
+ const grupoOutro = document.getElementById("sexoOutroGrupo");
+ const mostrarOutro = sexo === "outro";
+
+ grupoOutro.hidden = !mostrarOutro;
+ campoOutro.required = mostrarOutro;
+ if (!mostrarOutro) campoOutro.value = "";
+}
+
 async function cadastrar(){
  const cpf = document.getElementById("cpf").value.trim();
  const cpfErro = document.getElementById("cpfErro");
@@ -97,28 +121,61 @@ async function cadastrar(){
   return;
  }
 
+ const sexo = document.getElementById("sexo").value;
+ const sexoOutro = document.getElementById("sexoOutro").value.trim();
+ if (!sexo) {
+  cpfErro.textContent = "Selecione uma opção para o sexo.";
+  cpfErro.hidden = false;
+  return;
+ }
+ if (sexo === "outro" && !sexoOutro) {
+  cpfErro.textContent = "Preencha o campo \"Nos informe\".";
+  cpfErro.hidden = false;
+  return;
+ }
+
+ const estadoCivil = document.getElementById("estadoCivil").value;
+ if (!estadoCivil) {
+  cpfErro.textContent = "Selecione o estado civil.";
+  cpfErro.hidden = false;
+  return;
+ }
+
  cpfErro.hidden = true;
 
  let resposta;
  try {
-  resposta = await fetch("http://localhost:3000/atendimento",{
+  resposta = await fetch("/atendimento",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body: JSON.stringify({
      nome: document.getElementById("nome").value,
      cpf,
+     sexo,
+     sexoOutro,
+     estadoCivil,
      tipo: document.getElementById("tipo").value
    })
   });
- } catch {
-  cpfErro.textContent = "Não foi possível enviar o cadastro. Tente novamente.";
+ } catch (erro) {
+  cpfErro.textContent = erro instanceof Error && erro.message
+   ? `Não foi possível enviar o cadastro: ${erro.message}`
+   : "Falha de comunicação com o servidor.";
   cpfErro.hidden = false;
   return;
  }
 
- const dados = await resposta.json();
+ let dados = {};
+ try {
+  dados = await resposta.json();
+ } catch {
+  // Respostas sem JSON são tratadas abaixo com o status HTTP.
+ }
+
  if (!resposta.ok) {
-  cpfErro.textContent = dados.erro || "Não foi possível cadastrar o paciente.";
+  cpfErro.textContent = dados && typeof dados.erro === "string" && dados.erro.trim()
+   ? dados.erro
+   : `O servidor não cadastrou o paciente (HTTP ${resposta.status}).`;
   cpfErro.hidden = false;
   return;
  }
